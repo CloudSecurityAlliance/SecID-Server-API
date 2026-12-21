@@ -223,7 +223,14 @@ _QID_RE = _re(r"Q[1-9][0-9]{0,11}")
 _UUID_RE = _re(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 # Dotted numerics with an optional v, optionally one release token with digits:
 # R<n> (V1R7), RC<n>, rev<n>, alpha<n>, beta<n>, a<n>, b<n>. No other letters.
-_VERSION_RE = _re(r"[vV]?[0-9]{1,8}(?:[._-][0-9]{1,8}){0,5}(?:R[0-9]{1,4}|[._-]?(?:RC|rc|rev|alpha|beta|a|b)[0-9]{1,4})?")
+# Before those, SecID's own names for a document's editions (ADR-018): rev5, ver2,
+# e2003, reva, and NIST's draft marks, alone or after an edition: ipd, 2pd, fpd,
+# iprd, iprd-1, iwd, pd (rev4-ipd, 4-2pd). No other letters.
+_DRAFT_MARK = r"[if0-9]?(?:p|pr|w)d(?:-[0-9])?"
+_VERSION_RE = _re(
+    r"(?:(?:rev|ver|e)[0-9]{1,4}|rev[a-z])(?:-" + _DRAFT_MARK + r")?|(?:[0-9]{1,4}-)?" + _DRAFT_MARK + r"|"
+    r"[vV]?[0-9]{1,8}(?:[._-][0-9]{1,8}){0,5}(?:R[0-9]{1,4}|[._-]?(?:RC|rc|rev|alpha|beta|a|b)[0-9]{1,4})?"
+)
 _HOST = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*"
 _URL_REST = (
     r"(?:[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]|" + _NON_ASCII_NON_WS + r"|\{[A-Za-z_][A-Za-z0-9_]{0,31}\})*"
@@ -255,7 +262,9 @@ URL_TYPES = (
     "vocabulary", "vocabulary_member", "vulnerabilities", "website",
 )
 URL_FORMATS = ("csv", "html", "json", "markdown", "pdf", "xml", "yaml", "zip")
-VERSION_STATUSES = ("active", "current", "deprecated", "draft", "effective", "historical", "superseded", "withdrawn")
+VERSION_STATUSES = (
+    "active", "current", "deprecated", "draft", "draft-obsolete", "effective", "historical", "superseded", "withdrawn",
+)
 NAMESPACE_STATUSES = ("proposed", "draft", "pending", "published")
 RESPONSE_STATUSES = ("found", "corrected", "related", "not_found", "error", "received", "rate_limited")
 FEEDBACK_CATEGORIES = ("missing-namespace", "correction", "suggestion")
@@ -352,6 +361,12 @@ VERSION = {
     "version": _str("version"), "release_date": _str("date"), "status": _str("version_status"),
     "aliases": _arr(_obj(ALIAS)), "url": _str("url"), "urls": _arr(_obj(URL_ENTRY)),
 }
+# An edition in a result's own `versions_available`: the resolver builds its
+# SecID, unlike anything in a source's registry-supplied `data.versions_available`.
+EDITION = {
+    "secid": _str("result_secid"), "version": _str("version"), "release_date": _str("date"),
+    "status": _str("version_status"), "url": _str("url"),
+}
 NAMESPACE_ENTRY = {"source_count": _NUM, "subtypes": _arr(_str("subtype")), "country": _arr(_str("country"))}
 DATA = {
     "urls": _arr(_obj(URL_ENTRY)),
@@ -372,7 +387,9 @@ DATA = {
 }
 RESULT = {
     "secid": _str("result_secid"), "weight": _NUM, "url": _str("url"), "content_type": _str("mime"),
-    "lang": _str("lang"), "parsability": _str("parsability"), "data": _obj(DATA),
+    "lang": _str("lang"), "parsability": _str("parsability"),
+    "version": _str("version"), "version_status": _str("version_status"), "release_date": _str("date"),
+    "is_latest": _BOOL, "versions_available": _arr(_obj(EDITION)), "data": _obj(DATA),
 }
 SUBTYPE_DEF = {"value": _str("subtype")}
 # Top level. Not declared, so always in the envelope: `message` (see
@@ -383,7 +400,8 @@ TOP = {
 }
 LISTING = {"type": _str("secid_type")}
 RESPONSE_SCHEMA = {
-    "TOP": TOP, "RESULT": RESULT, "DATA": DATA, "URL_ENTRY": URL_ENTRY, "VERSION": VERSION, "ALIAS": ALIAS,
+    "TOP": TOP, "RESULT": RESULT, "DATA": DATA, "URL_ENTRY": URL_ENTRY, "VERSION": VERSION, "EDITION": EDITION,
+    "ALIAS": ALIAS,
     "NAMESPACE_ENTRY": NAMESPACE_ENTRY, "SUBTYPE_DEF": SUBTYPE_DEF, "LISTING": LISTING,
 }
 
