@@ -237,7 +237,9 @@ _URL_REST = (
 )
 _URL_RE = _re(rf"[Hh][Tt][Tt][Pp][Ss]?://{_HOST}(?::[0-9]{{1,5}})?(?:[/?#]{_URL_REST})?")
 _SECID_PATH_RE = _re(r"(?:[A-Za-z0-9()+,\-./_~]|" + _NON_ASCII_NON_WS + r")+")
-_SECID_PART_RE = _re(r"(?:[A-Za-z0-9#&()./:@_\-]|" + _NON_ASCII_NON_WS + r")+")
+# Brackets only around one letter or a short number (NIST's 3.1.1[a] and
+# A.03.01.01.ODP[01]), and never before "(", which would make a Markdown link.
+_SECID_PART_RE = _re(r"(?:[A-Za-z0-9#&()./:@_\-]|\[(?:[a-z]|[0-9]{1,3})\](?!\()|" + _NON_ASCII_NON_WS + r")+")
 
 SECID_TYPES_FOR_SANITIZER = (
     "advisory", "weakness", "ttp", "control", "capability", "methodology", "disclosure", "regulation", "entity", "reference",
