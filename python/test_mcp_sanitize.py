@@ -408,7 +408,7 @@ _NON_ASCII = f"[^\\x00-\\x7f{_WS}]"
 _TYPES = {"advisory", "weakness", "ttp", "control", "capability", "methodology", "disclosure", "regulation",
           "entity", "reference"}
 _PATH = re.compile(r"(?:[A-Za-z0-9()+,\-./_~]|" + _NON_ASCII + r")+")
-_PART = re.compile(r"(?:[A-Za-z0-9#&()./:@_\-]|" + _NON_ASCII + r")+")
+_PART = re.compile(r"(?:[A-Za-z0-9#&()./:@_\-]|\[[a-z]\](?!\()|\[[0-9]{1,3}\](?!\()|" + _NON_ASCII + r")+")
 
 
 def _result_secid(s: str) -> bool:
