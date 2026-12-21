@@ -238,12 +238,12 @@ _URL_REST = (
 _URL_RE = _re(rf"[Hh][Tt][Tt][Pp][Ss]?://{_HOST}(?::[0-9]{{1,5}})?(?:[/?#]{_URL_REST})?")
 _SECID_PATH_RE = _re(r"(?:[A-Za-z0-9()+,\-./_~]|" + _NON_ASCII_NON_WS + r")+")
 # Brackets only around one letter or a short number (NIST's 3.1.1[a] and
-# A.03.01.01.ODP[01]). After such a bracket, "(" would make a Markdown link, so
-# there only one letter or a short number in parentheses can follow, as in
-# AC-3(3)[6](a). No whitespace, but for the items of NIST's AI RMF, such as
+# A.03.01.01.ODP[01]). Never before "(", which would make a Markdown link:
+# 46 ids of SP 800-53A Rev. 4, such as AC-3(3)[6](a), therefore stay in the
+# envelope (SecID-Service#99). No whitespace, but for the items of NIST's AI RMF, such as
 # GOVERN 1.1 (_NUMBERED_RE). Its four function names are listed, because any word
 # would let "Ignore 1" through.
-_SECID_PART_RE = _re(r"(?:[A-Za-z0-9#&()./:@_\-]|\[(?:[a-z]|[0-9]{1,3})\](?!\((?!(?:[a-z]|[0-9]{1,3})\)))|" + _NON_ASCII_NON_WS + r")+")
+_SECID_PART_RE = _re(r"(?:[A-Za-z0-9#&()./:@_\-]|\[(?:[a-z]|[0-9]{1,3})\](?!\()|" + _NON_ASCII_NON_WS + r")+")
 _NUMBERED_RE = _re(r"(?:GOVERN|MAP|MEASURE|MANAGE|Govern|Map|Measure|Manage) [0-9]{1,2}(?:\.[0-9]{1,2})?")
 
 SECID_TYPES_FOR_SANITIZER = (
