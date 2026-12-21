@@ -472,6 +472,8 @@ V = {
     "result_secid": _S(_result_secid),
     "url": _S(lambda x: len(x) <= 2048 and _URL.fullmatch(x) is not None),
     "version": _S(lambda x: len(x) <= 32 and re.fullmatch(
+        r"(?:(?:rev|ver|e)[0-9]{1,4}|rev[a-z])(?:-[if0-9]?(?:p|pr|w)d(?:-[0-9])?)?|"
+        r"(?:[0-9]{1,4}-)?[if0-9]?(?:p|pr|w)d(?:-[0-9])?|"
         r"[vV]?[0-9]{1,8}(?:[._-][0-9]{1,8}){0,5}(?:R[0-9]{1,4}|[._-]?(?:RC|rc|rev|alpha|beta|a|b)[0-9]{1,4})?",
         x) is not None),
     "date": _S(_rx(r"[0-9]{4}(?:-[0-9]{2}(?:-[0-9]{2})?)?")),
@@ -486,8 +488,8 @@ V = {
         "audit-certification", "classification", "consortium", "coordinator", "digital-forensics", "glossary",
         "incident", "incident-management", "mapping", "psirt", "risk-management", "scoring", "security-testing",
         "strategy", "supply-chain", "threat-modeling", "vulnerability-management"}),
-    "version_status": _S(lambda x: x in {"active", "current", "deprecated", "draft", "effective", "historical",
-                                         "superseded", "withdrawn"}),
+    "version_status": _S(lambda x: x in {"active", "current", "deprecated", "draft", "draft-obsolete", "effective",
+                                         "historical", "superseded", "withdrawn"}),
     "namespace_status": _S(lambda x: x in {"proposed", "draft", "pending", "published"}),
     "response_status": _S(lambda x: x in {"found", "corrected", "related", "not_found", "error", "received",
                                           "rate_limited"}),
@@ -525,6 +527,8 @@ _URL_ENTRY = O({"type": L("url_type"), "url": L("url"), "format": L("url_format"
 _VERSION = O({"version": L("version"), "release_date": L("date"), "status": L("version_status"),
               "aliases": A(O({"label": L("version"), "on_match": L("on_match")})), "url": L("url"),
               "urls": A(_URL_ENTRY)})
+_EDITION = O({"secid": L("result_secid"), "version": L("version"), "release_date": L("date"),
+              "status": L("version_status"), "url": L("url")})
 NS = O({"source_count": L("num"), "subtypes": A(L("subtype")), "country": A(L("country"))})
 _DATA = O({
     "urls": A(_URL_ENTRY), "url": L("url"), "versions_available": A(_VERSION), "version_required": L("bool"),
@@ -534,7 +538,9 @@ _DATA = O({
     "content_type": L("mime"), "parsability": L("parsability"), "lang": L("lang"), "status": L("namespace_status"),
 })
 _RESULT = O({"secid": L("result_secid"), "weight": L("num"), "url": L("url"), "content_type": L("mime"),
-             "lang": L("lang"), "parsability": L("parsability"), "data": _DATA})
+             "lang": L("lang"), "parsability": L("parsability"), "version": L("version"),
+             "version_status": L("version_status"), "release_date": L("date"), "is_latest": L("bool"),
+             "versions_available": A(_EDITION), "data": _DATA})
 TOP = O({"status": L("response_status"), "error_id": L("uuid"), "subtypes": A(O({"value": L("subtype")})),
          "feedback_id": L("uuid"), "category": L("feedback_category"), "message": L("pointer"),
          "results": A(_RESULT)})
