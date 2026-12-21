@@ -225,10 +225,10 @@ _UUID_RE = _re(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 # R<n> (V1R7), RC<n>, rev<n>, alpha<n>, beta<n>, a<n>, b<n>. No other letters.
 # Before those, SecID's own names for a document's editions (ADR-018): rev5, ver2,
 # e2003, reva, and NIST's draft marks, alone or after an edition: ipd, 2pd, fpd,
-# iprd, iprd-1, iwd, pd (rev4-ipd, 4-2pd). No other letters.
+# iprd, iprd-1, iwd, pd (rev4-ipd, 4-2pd, 1.2-ipd). No other letters.
 _DRAFT_MARK = r"[if0-9]?(?:p|pr|w)d(?:-[0-9])?"
 _VERSION_RE = _re(
-    r"(?:(?:rev|ver|e)[0-9]{1,4}|rev[a-z])(?:-" + _DRAFT_MARK + r")?|(?:[0-9]{1,4}-)?" + _DRAFT_MARK + r"|"
+    r"(?:(?:rev|ver|e)[0-9]{1,4}|rev[a-z])(?:-" + _DRAFT_MARK + r")?|(?:[0-9]{1,4}(?:\.[0-9]{1,4}){0,2}-)?" + _DRAFT_MARK + r"|"
     r"[vV]?[0-9]{1,8}(?:[._-][0-9]{1,8}){0,5}(?:R[0-9]{1,4}|[._-]?(?:RC|rc|rev|alpha|beta|a|b)[0-9]{1,4})?"
 )
 _HOST = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*"
