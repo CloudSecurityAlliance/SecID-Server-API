@@ -473,7 +473,7 @@ V = {
     "url": _S(lambda x: len(x) <= 2048 and _URL.fullmatch(x) is not None),
     "version": _S(lambda x: len(x) <= 32 and re.fullmatch(
         r"(?:(?:rev|ver|e)[0-9]{1,4}|rev[a-z])(?:-[if0-9]?(?:p|pr|w)d(?:-[0-9])?)?|"
-        r"(?:[0-9]{1,4}-)?[if0-9]?(?:p|pr|w)d(?:-[0-9])?|"
+        r"(?:[0-9]{1,4}(?:\.[0-9]{1,4}){0,2}-)?[if0-9]?(?:p|pr|w)d(?:-[0-9])?|"
         r"[vV]?[0-9]{1,8}(?:[._-][0-9]{1,8}){0,5}(?:R[0-9]{1,4}|[._-]?(?:RC|rc|rev|alpha|beta|a|b)[0-9]{1,4})?",
         x) is not None),
     "date": _S(_rx(r"[0-9]{4}(?:-[0-9]{2}(?:-[0-9]{2})?)?")),
