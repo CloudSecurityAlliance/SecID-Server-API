@@ -238,8 +238,12 @@ _URL_REST = (
 _URL_RE = _re(rf"[Hh][Tt][Tt][Pp][Ss]?://{_HOST}(?::[0-9]{{1,5}})?(?:[/?#]{_URL_REST})?")
 _SECID_PATH_RE = _re(r"(?:[A-Za-z0-9()+,\-./_~]|" + _NON_ASCII_NON_WS + r")+")
 # Brackets only around one letter or a short number (NIST's 3.1.1[a] and
-# A.03.01.01.ODP[01]), and never before "(", which would make a Markdown link.
-_SECID_PART_RE = _re(r"(?:[A-Za-z0-9#&()./:@_\-]|\[(?:[a-z]|[0-9]{1,3})\](?!\()|" + _NON_ASCII_NON_WS + r")+")
+# A.03.01.01.ODP[01]). After such a bracket, "(" would make a Markdown link, so
+# there only one letter or a short number in parentheses can follow, as in
+# AC-3(3)[6](a). No whitespace, but for an item that is one word and a number, as
+# in NIST's GOVERN 1.1 (_NUMBERED_RE).
+_SECID_PART_RE = _re(r"(?:[A-Za-z0-9#&()./:@_\-]|\[(?:[a-z]|[0-9]{1,3})\](?!\((?!(?:[a-z]|[0-9]{1,3})\)))|" + _NON_ASCII_NON_WS + r")+")
+_NUMBERED_RE = _re(r"[A-Z][A-Za-z]{1,9} [0-9]{1,2}(?:\.[0-9]{1,2})?")
 
 SECID_TYPES_FOR_SANITIZER = (
     "advisory", "weakness", "ttp", "control", "capability", "methodology", "disclosure", "regulation", "entity", "reference",
@@ -276,7 +280,8 @@ _ON_MATCH = ("resolve", "redirect")
 
 def is_result_secid(s: str) -> bool:
     """A SecID as the resolver builds it for a result: `secid:<type>`,
-    optional `/<path>`, `@<version>`, `#<item>`, with no whitespace."""
+    optional `/<path>`, `@<version>`, `#<item>`, with no whitespace
+    except in an item such as `GOVERN 1.1`."""
     if len(s) > MAX_SECID_CHARS or not s.startswith("secid:"):
         return False
     rest = s[6:]
@@ -298,6 +303,8 @@ def is_result_secid(s: str) -> bool:
         path = rest[slash + 1:]
         if len(path) > MAX_SECID_PATH_CHARS or not _SECID_PATH_RE.fullmatch(path):
             return False
+    if item is not None and _NUMBERED_RE.fullmatch(item):
+        item = None
     for part in (version, item):
         if part is not None and (len(part) > MAX_SECID_PART_CHARS or not _SECID_PART_RE.fullmatch(part)):
             return False

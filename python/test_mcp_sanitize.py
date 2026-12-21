@@ -408,7 +408,8 @@ _NON_ASCII = f"[^\\x00-\\x7f{_WS}]"
 _TYPES = {"advisory", "weakness", "ttp", "control", "capability", "methodology", "disclosure", "regulation",
           "entity", "reference"}
 _PATH = re.compile(r"(?:[A-Za-z0-9()+,\-./_~]|" + _NON_ASCII + r")+")
-_PART = re.compile(r"(?:[A-Za-z0-9#&()./:@_\-]|\[[a-z]\](?!\()|\[[0-9]{1,3}\](?!\()|" + _NON_ASCII + r")+")
+_PART = re.compile(r"(?:[A-Za-z0-9#&()./:@_\-]|\[(?:[a-z]|[0-9]{1,3})\](?:(?!\()|(?=\([a-z]\)|\([0-9]{1,3}\)))|" + _NON_ASCII + r")+")
+_NUMBERED = re.compile(r"[A-Z][A-Za-z]{1,9} [0-9]{1,2}(?:\.[0-9]{1,2})?")  # an item such as GOVERN 1.1: the only whitespace
 
 
 def _result_secid(s: str) -> bool:
@@ -422,6 +423,8 @@ def _result_secid(s: str) -> bool:
     p = "/".join(segments)
     if segments and (len(p) > 192 or not _PATH.fullmatch(p)):
         return False
+    if _NUMBERED.fullmatch("#".join(item)):
+        item = []
     for parts, sep in ((version, "@"), (item, "#")):
         if parts:
             x = sep.join(parts)
